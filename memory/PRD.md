@@ -55,3 +55,18 @@ N/A — single-user mode, no auth.
 ### Test Results
 - Backend: 15/15 new epoch/block/reflection endpoints pass; 11/11 existing still pass.
 - Frontend: /grind loads, autofill works, defer/restore now reflect instantly in Backlog panel.
+
+## Feature Addition — Unified Profile + Evolving Epoch (2026-02)
+- **Unified XP/stats**: Completing a Grind timeline block awards XP (default 20, Core CS/DSA/System Design = 30) into the same pool as tasks/rizz/DSA/pomodoro. `/api/stats` now returns `epoch_day`, `current_epoch`, `plan_day`, `focus_minutes_today`, `blocks_today_done/total`, `blocks_done_total`, `category_minutes_today`.
+- **Dashboard integration**: StatsPanel shows `EPOCH X · DAY Y` badge + Focus Today + Blocks tiles. New `TodaysPlanCard` surfaces the day's theme/sessions with a deep-link to `/grind`.
+- **Evolving epoch plans**: `db.epoch_plans` collection stores `{epoch, day, theme, sessions}` overrides. `_resolve_plan(epoch, day)` → custom doc > static epoch-1 JSON > empty. Autofill uses the resolved plan.
+- **New endpoints**: `GET /api/epoch/plans/{epoch}`, `PATCH /api/epoch/plans/{epoch}/{day}`, `DELETE /api/epoch/plans/{epoch}/{day}` (reset to default).
+- **AI plan authoring (Claude Sonnet 4.5)**:
+  - `POST /api/epoch/generate-next {epoch}` → drafts 21 days using strategy.json topics + user reflections + category completion data.
+  - `POST /api/epoch/suggest-adjust {epoch, day}` → returns diff (current vs suggested) for a single day; user accepts/rejects (option B).
+- **Plan Editor UI** (new tab on `/grind`): 21-day card grid with inline editor (theme + sessions add/remove/update), E1-E4 epoch tabs, Generate Epoch N button, Wand2-triggered AI suggestion modal.
+
+### Test Results
+- Backend: 12/12 new tests pass. All prior 26 tests still pass.
+- Frontend: 100% on tested flows (dashboard tiles, today's plan card, Timeline/Planner tab switch, 21-day plan editor, inline edit persist, AI suggest modal, generate Epoch 2 populated all 21 days).
+- Cleaned up one dead variable `hasCustom` from PlanEditor per code review.

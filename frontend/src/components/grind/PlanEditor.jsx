@@ -157,9 +157,6 @@ export default function PlanEditor({ currentEpoch, onChange }) {
 
       <div className="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
         {days.map((d) => {
-          const hasCustom = !!d.sessions?.length && epoch !== 1
-            ? true
-            : false;
           const isEditing = editingDay === d.day;
           return (
             <div

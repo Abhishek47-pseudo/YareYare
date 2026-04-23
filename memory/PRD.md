@@ -37,3 +37,21 @@
 
 ## Test Credentials
 N/A — single-user mode, no auth.
+
+## Feature Addition — Deep Work Execution System (2026-02)
+- New `/grind` page with 24h interactive timeline (drag-to-move, resize via bottom handle, 15-min snap).
+- Epoch tracking: reads `epoch1_day_plan.json` (21 days), computes Epoch Day from IST date, auto-loads today's theme + sessions + quote.
+- Autofill from plan: one-click creates color-coded blocks starting 08:00 IST with 15-min breaks.
+- Color code: Core CS=green, AI/ML=magenta, DSA=gold, Project=cyan.
+- IST live clock, Asia/Kolkata timezone fixed.
+- Backlog management: defer / restore / rollover-yesterday. Auto-rollover on reflection submit.
+- Quick Tasks panel (non-time-bound, uses existing `/api/tasks` with category=general).
+- End-of-day Reflection: 5-star rating + wins/confusions/losses; saving auto-defers remaining incomplete blocks.
+- Data files live at `/app/backend/data/`: `epoch1_day_plan.json`, `epoch1_strategy.json`, `daily_quotes.json`.
+
+### Fixes in this iteration
+- BacklogPanel now accepts `tick` prop and re-fetches on GrindPage `refreshTick` changes (previously required page reload to see deferred blocks).
+
+### Test Results
+- Backend: 15/15 new epoch/block/reflection endpoints pass; 11/11 existing still pass.
+- Frontend: /grind loads, autofill works, defer/restore now reflect instantly in Backlog panel.

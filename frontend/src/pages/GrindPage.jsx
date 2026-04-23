@@ -77,7 +77,7 @@ export default function GrindPage() {
             />
           </div>
           <div className="lg:col-span-3 space-y-4">
-            <BacklogPanel onChange={bump} />
+            <BacklogPanel onChange={bump} tick={refreshTick} />
             <QuickTasks />
             <ReflectionPanel date={today} epoch={epoch} onChange={bump} />
           </div>

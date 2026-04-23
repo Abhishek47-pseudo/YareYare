@@ -4,7 +4,7 @@ import { Archive, Undo2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { categoryColor } from "./EpochSidebar";
 
-export default function BacklogPanel({ onChange }) {
+export default function BacklogPanel({ onChange, tick }) {
   const [items, setItems] = useState([]);
 
   const load = async () => {
@@ -13,7 +13,7 @@ export default function BacklogPanel({ onChange }) {
   };
   useEffect(() => {
     load();
-  }, []);
+  }, [tick]);
 
   const restore = async (id) => {
     await api.post(`/blocks/${id}/restore`);

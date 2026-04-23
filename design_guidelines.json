@@ -1,0 +1,136 @@
+{
+  "project_name": "Gamified Placement & Life OS",
+  "theme": "Dark",
+  "archetype": "Archetype 7 (Electric & Neon) - Hybrid JoJo's Bizarre Adventure x Rick and Morty",
+  "description": "A bold, distinctive, anime-meets-sci-fi gamified productivity dashboard. It acts as a 'Stand' or 'Portal Gun' for leveling up placement grind (DSA, System Design) and social life (Rizz Quest). Avoids typical SaaS purple gradient slop by embracing deep void blacks, toxic greens, and menacing magentas.",
+  "design_system": {
+    "colors": {
+      "background": "#050505",
+      "surface": "#0a0a0a",
+      "surface_highlight": "#141414",
+      "border_default": "#1a1a1a",
+      "primary": "#39FF14",
+      "primary_hover": "#32e612",
+      "secondary": "#FF007F",
+      "secondary_hover": "#e60073",
+      "accent": "#FFD700",
+      "text": {
+        "primary": "#ffffff",
+        "secondary": "#a1a1aa",
+        "muted": "#52525b",
+        "inverse": "#000000"
+      },
+      "status": {
+        "success": "#39FF14",
+        "warning": "#FFD700",
+        "danger": "#FF003C"
+      }
+    },
+    "typography": {
+      "fonts": {
+        "heading": "Anton, sans-serif",
+        "body": "JetBrains Mono, monospace"
+      },
+      "sizes": {
+        "h1": "text-5xl sm:text-6xl tracking-tighter uppercase",
+        "h2": "text-3xl sm:text-4xl tracking-tight uppercase",
+        "h3": "text-xl sm:text-2xl tracking-tight",
+        "body": "text-sm sm:text-base leading-relaxed",
+        "label": "text-xs tracking-[0.2em] uppercase text-zinc-400"
+      },
+      "rules": [
+        "Headings MUST be uppercase and tightly tracked to evoke manga/anime sound effects and bold posters.",
+        "Body font MUST be monospace to evoke the sci-fi, coding, terminal aesthetics.",
+        "Never use Inter or generic sans-serifs."
+      ]
+    },
+    "spacing_and_layout": {
+      "strategy": "Mode B: The Control Room Grid",
+      "grid_system": "grid-cols-1 md:grid-cols-4 lg:grid-cols-12 gap-4 lg:gap-6",
+      "padding": "p-4 sm:p-6",
+      "border_radius": "rounded-none sm:rounded-sm",
+      "rules": [
+        "Densely packed bento grid.",
+        "Every pixel must be utilized. Use h-full on children to stretch.",
+        "Sharp edges or minimal border radius (max 4px) to maintain the technical, aggressive look."
+      ]
+    },
+    "surfaces_and_effects": {
+      "card_style": "bg-[#0a0a0a] border border-[#1a1a1a] shadow-none transition-all duration-300",
+      "card_hover": "hover:border-[#39FF14]/50 hover:shadow-[0_0_20px_rgba(57,255,20,0.1)]",
+      "glass": "backdrop-blur-xl bg-black/60 border-b border-white/10",
+      "decorations": [
+        "Use CRT scanlines (CSS repeating linear gradient) subtly over terminal/coding sections.",
+        "Use thick 2px solid borders for active/selected states, avoiding soft drop shadows in favor of 'hard' glowing borders."
+      ]
+    },
+    "animations": {
+      "hover": "Glitch effect on buttons (using translate and pseudo-elements) or sharp color inversion.",
+      "transitions": "Snappy, robotic transitions (ease-out, 150ms).",
+      "decorative": "Slow breathing or floating effect for the AI Mentor/Stand avatar."
+    }
+  },
+  "component_instructions": {
+    "global_layout": {
+      "header": "Sticky glassmorphism header with the App Logo ('STAND OS' or similar) in Anton, Navigation links, and a primary CTA ('INITIATE GRIND').",
+      "sidebar": "Optional minimal sidebar for navigation, keeping the focus on the main dashboard grid."
+    },
+    "dsa_tracker": {
+      "concept": "Terminal screen / The Matrix",
+      "styling": "Darkest background, JetBrains Mono font entirely, bright #39FF14 text. Table or list format tracking LeetCode/System Design progress. Add subtle green text-shadow for a glow effect."
+    },
+    "rizz_quest": {
+      "concept": "JoJo Manga Side Quest",
+      "styling": "Use Menacing Magenta (#FF007F) and Gold (#FFD700). Cards should have aggressive diagonal elements or thick borders. Iconography should be hearts, stars, or manga speedlines."
+    },
+    "pomodoro_timer": {
+      "concept": "The Ultimate Countdown",
+      "styling": "Massive countdown numbers taking up a full bento block. Use 'Anton' font at text-7xl+. When active, border pulses with Primary Green. When on break, shifts to Accent Gold."
+    },
+    "ai_mentor": {
+      "concept": "Your Personal Stand / Rick",
+      "styling": "Chat interface. The AI's messages should have a slightly different background tint (e.g., #0a0a14) and magenta borders. User messages are terminal green. Include the anime avatar image."
+    },
+    "stats_dashboard": {
+      "concept": "RPG Character Sheet",
+      "styling": "Level, XP, Streaks. Use progress bars that are purely rectangular (no rounded corners), filled with solid neon colors."
+    }
+  },
+  "testing": {
+    "rules": [
+      "All interactive elements (buttons, inputs, tabs) MUST include a 'data-testid' attribute.",
+      "Use role-based, kebab-case naming (e.g., 'start-pomodoro-button', 'add-dsa-task-input')."
+    ]
+  },
+  "image_urls": {
+    "backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1733829402120-d60969c4f271?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHwyfHxuZW9uJTIwY3liZXJwdW5rJTIwY2l0eSUyMGFsbGV5fGVufDB8fHx8MTc3NjkxNjkzMnww&ixlib=rb-4.1.0&q=85",
+        "category": "hero_background",
+        "description": "Neon Cyberpunk Alley - use as a highly darkened, blurred background for the overall app if needed, or in the hero/welcome section."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHwyfHxncmVlbiUyMG1hdHJpeCUyMGNvZGUlMjB0ZXJtaW5hbHxlbnwwfHx8fDE3NzY5MTY5MzJ8MA&ixlib=rb-4.1.0&q=85",
+        "category": "dsa_tracker_bg",
+        "description": "Green Matrix Code - Use as an extremely low opacity (10%) background image inside the DSA/Coding tracker card."
+      }
+    ],
+    "icons_and_avatars": [
+      {
+        "url": "https://images.unsplash.com/photo-1764264136136-15e4f9cd46f8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNTl8MHwxfHNlYXJjaHwxfHxhbmltZSUyMHN3b3JkJTIwZmlnaHRlciUyMG5lb258ZW58MHx8fHwxNzc2OTE2OTMyfDA&ixlib=rb-4.1.0&q=85",
+        "category": "ai_mentor_avatar",
+        "description": "Abstract purple/blue neon swirl - use as the circular avatar profile picture for the AI Mentor (Stand)."
+      },
+      {
+        "url": "https://images.pexels.com/photos/12993824/pexels-photo-12993824.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "category": "rizz_quest_icon",
+        "description": "Pink Neon Heart - use as a small banner image or icon inside the Rizz Quest component."
+      }
+    ]
+  },
+  "dependencies_to_install": [
+    "lucide-react",
+    "@fontsource/anton",
+    "@fontsource/jetbrains-mono"
+  ]
+}

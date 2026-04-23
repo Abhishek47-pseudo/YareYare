@@ -1,0 +1,109 @@
+{
+  "daily_quotes": [
+    {
+      "day": 1,
+      "quote": "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+      "author": "Aristotle"
+    },
+    {
+      "day": 2,
+      "quote": "It does not matter how slowly you go as long as you do not stop.",
+      "author": "Confucius"
+    },
+    {
+      "day": 3,
+      "quote": "The only way to learn a new programming language is by writing programs in it.",
+      "author": "Dennis Ritchie"
+    },
+    {
+      "day": 4,
+      "quote": "First, solve the problem. Then, write the code.",
+      "author": "John Johnson"
+    },
+    {
+      "day": 5,
+      "quote": "Simplicity is the soul of efficiency.",
+      "author": "Austin Freeman"
+    },
+    {
+      "day": 6,
+      "quote": "Talk is cheap. Show me the code.",
+      "author": "Linus Torvalds"
+    },
+    {
+      "day": 7,
+      "quote": "Reviewing what you have learned and learning anew, you are fit to be a teacher.",
+      "author": "Confucius"
+    },
+    {
+      "day": 8,
+      "quote": "Success usually comes to those who are too busy to be looking for it.",
+      "author": "Henry David Thoreau"
+    },
+    {
+      "day": 9,
+      "quote": "Discipline is the bridge between goals and accomplishment.",
+      "author": "Jim Rohn"
+    },
+    {
+      "day": 10,
+      "quote": "The expert in anything was once a beginner.",
+      "author": "Helen Hayes"
+    },
+    {
+      "day": 11,
+      "quote": "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.",
+      "author": "Martin Fowler"
+    },
+    {
+      "day": 12,
+      "quote": "Pressure is a privilege.",
+      "author": "Billie Jean King"
+    },
+    {
+      "day": 13,
+      "quote": "If you’re going through hell, keep going.",
+      "author": "Winston Churchill"
+    },
+    {
+      "day": 14,
+      "quote": "An investment in knowledge pays the best interest.",
+      "author": "Benjamin Franklin"
+    },
+    {
+      "day": 15,
+      "quote": "Learning never exhausts the mind.",
+      "author": "Leonardo da Vinci"
+    },
+    {
+      "day": 16,
+      "quote": "Programs must be written for people to read, and only incidentally for machines to execute.",
+      "author": "Harold Abelson"
+    },
+    {
+      "day": 17,
+      "quote": "The best way to predict the future is to invent it.",
+      "author": "Alan Kay"
+    },
+    {
+      "day": 18,
+      "quote": "It always seems impossible until it’s done.",
+      "author": "Nelson Mandela"
+    },
+    {
+      "day": 19,
+      "quote": "Before software can be reusable it first has to be usable.",
+      "author": "Ralph Johnson"
+    },
+    {
+      "day": 20,
+      "quote": "Opportunities don't happen. You create them.",
+      "author": "Chris Grosser"
+    },
+    {
+      "day": 21,
+      "quote": "Knowing is not enough; we must apply. Willing is not enough; we must do.",
+      "author": "Johann Wolfgang von Goethe"
+    }
+  ]
+}

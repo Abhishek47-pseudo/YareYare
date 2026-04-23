@@ -11,9 +11,47 @@ import uuid
 from datetime import datetime, timezone, date
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
+import json
+import re
+from zoneinfo import ZoneInfo
 
 ROOT_DIR = Path(__file__).parent
+DATA_DIR = ROOT_DIR / 'data'
 load_dotenv(ROOT_DIR / '.env')
+
+IST = ZoneInfo("Asia/Kolkata")
+
+
+def _load_json(name):
+    with open(DATA_DIR / name) as f:
+        return json.load(f)
+
+
+DAY_PLAN = _load_json('epoch1_day_plan.json')['epoch1_day_plan']
+STRATEGY = _load_json('epoch1_strategy.json')
+QUOTES = _load_json('daily_quotes.json')['daily_quotes']
+PLAN_BY_DAY = {d['day']: d for d in DAY_PLAN}
+QUOTE_BY_DAY = {q['day']: q for q in QUOTES}
+
+
+def _ist_now():
+    return datetime.now(IST)
+
+
+def _ist_today_str():
+    return _ist_now().date().isoformat()
+
+
+def _parse_session_minutes(time_str: str, default=120):
+    if not time_str:
+        return default
+    # "2-3 hrs" → take midpoint; "2 hrs" → 120
+    nums = re.findall(r"[\d.]+", time_str)
+    if not nums:
+        return default
+    nums = [float(n) for n in nums]
+    hrs = sum(nums) / len(nums)
+    return int(hrs * 60)
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -423,6 +461,294 @@ async def send_chat(payload: ChatRequest):
 async def clear_chat():
     r = await db.chat.delete_many({})
     return {"deleted": r.deleted_count}
+
+
+# ===== EPOCH / DEEP WORK SYSTEM =====
+class TimeBlock(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    date: str
+    epoch_day: int = 0
+    start_min: int
+    end_min: int
+    title: str
+    category: str = "general"
+    topic: str = ""
+    completed: bool = False
+    deferred: bool = False
+    source: str = "manual"
+    notes: str = ""
+    created_at: str = Field(default_factory=now_iso)
+
+
+class BlockCreate(BaseModel):
+    date: Optional[str] = None
+    start_min: int
+    end_min: int
+    title: str
+    category: str = "general"
+    topic: str = ""
+    source: str = "manual"
+    epoch_day: Optional[int] = None
+
+
+class BlockUpdate(BaseModel):
+    start_min: Optional[int] = None
+    end_min: Optional[int] = None
+    title: Optional[str] = None
+    category: Optional[str] = None
+    topic: Optional[str] = None
+    completed: Optional[bool] = None
+    deferred: Optional[bool] = None
+    date: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class EpochStart(BaseModel):
+    start_date: str
+
+
+class Reflection(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    date: str
+    epoch_day: int = 0
+    rating: int = 3
+    wins: str = ""
+    losses: str = ""
+    confusions: str = ""
+    notes: str = ""
+    created_at: str = Field(default_factory=now_iso)
+
+
+class ReflectionCreate(BaseModel):
+    rating: int = 3
+    wins: str = ""
+    losses: str = ""
+    confusions: str = ""
+    notes: str = ""
+
+
+async def _get_epoch_start():
+    doc = await db.settings.find_one({"key": "epoch"}, {"_id": 0})
+    if not doc:
+        today = _ist_today_str()
+        doc = {"key": "epoch", "start_date": today}
+        await db.settings.insert_one(doc)
+    return doc["start_date"]
+
+
+def _compute_epoch_day(start_date_str: str) -> int:
+    try:
+        start = datetime.fromisoformat(start_date_str).date()
+    except Exception:
+        start = _ist_now().date()
+    today = _ist_now().date()
+    delta = (today - start).days
+    return max(1, delta + 1)
+
+
+@api_router.get("/epoch/now")
+async def epoch_now():
+    start = await _get_epoch_start()
+    day = _compute_epoch_day(start)
+    day_in_plan = min(day, 21)
+    plan = PLAN_BY_DAY.get(day_in_plan) or PLAN_BY_DAY.get(1)
+    quote = QUOTE_BY_DAY.get(day_in_plan) or QUOTE_BY_DAY.get(1)
+    now = _ist_now()
+    return {
+        "epoch_start": start,
+        "epoch_day": day,
+        "plan_day": day_in_plan,
+        "date_ist": now.date().isoformat(),
+        "time_ist": now.strftime("%H:%M:%S"),
+        "theme": plan.get("theme", ""),
+        "sessions": plan.get("sessions", []),
+        "quote": quote,
+        "total_epoch_days": 21,
+    }
+
+
+@api_router.post("/epoch/start")
+async def set_epoch_start(payload: EpochStart):
+    await db.settings.update_one(
+        {"key": "epoch"},
+        {"$set": {"start_date": payload.start_date}},
+        upsert=True,
+    )
+    return {"start_date": payload.start_date}
+
+
+@api_router.get("/epoch/plan/{day}")
+async def get_plan(day: int):
+    plan = PLAN_BY_DAY.get(day)
+    if not plan:
+        raise HTTPException(404, "day out of epoch range")
+    return plan
+
+
+@api_router.get("/epoch/strategy")
+async def get_strategy():
+    return STRATEGY
+
+
+@api_router.get("/blocks", response_model=List[TimeBlock])
+async def list_blocks(date_filter: Optional[str] = None, include_deferred: bool = False):
+    q = {}
+    if date_filter:
+        q["date"] = date_filter
+    if not include_deferred:
+        q["deferred"] = {"$ne": True}
+    items = await db.blocks.find(q, {"_id": 0}).sort("start_min", 1).to_list(1000)
+    return items
+
+
+@api_router.post("/blocks", response_model=TimeBlock)
+async def create_block(payload: BlockCreate):
+    data = payload.model_dump(exclude_none=True)
+    if not data.get("date"):
+        data["date"] = _ist_today_str()
+    if data.get("epoch_day") is None:
+        start = await _get_epoch_start()
+        data["epoch_day"] = _compute_epoch_day(start)
+    block = TimeBlock(**data)
+    await db.blocks.insert_one(block.model_dump())
+    return block
+
+
+@api_router.patch("/blocks/{block_id}", response_model=TimeBlock)
+async def update_block(block_id: str, payload: BlockUpdate):
+    update = {k: v for k, v in payload.model_dump(exclude_none=True).items()}
+    if not update:
+        raise HTTPException(400, "no fields to update")
+    result = await db.blocks.find_one_and_update(
+        {"id": block_id}, {"$set": update}, return_document=True, projection={"_id": 0}
+    )
+    if not result:
+        raise HTTPException(404, "block not found")
+    return result
+
+
+@api_router.delete("/blocks/{block_id}")
+async def delete_block(block_id: str):
+    r = await db.blocks.delete_one({"id": block_id})
+    return {"deleted": r.deleted_count}
+
+
+@api_router.post("/blocks/autofill")
+async def autofill_day(date: Optional[str] = None, plan_day: Optional[int] = None, start_hour: int = 8):
+    target_date = date or _ist_today_str()
+    if plan_day is None:
+        start = await _get_epoch_start()
+        plan_day = min(21, _compute_epoch_day(start))
+    plan = PLAN_BY_DAY.get(plan_day)
+    if not plan:
+        raise HTTPException(404, "no plan for that day")
+
+    await db.blocks.delete_many({"date": target_date, "source": "auto"})
+
+    cursor_min = start_hour * 60
+    break_min = 15
+    created = []
+    for s in plan.get("sessions", []):
+        dur = _parse_session_minutes(s.get("time", ""))
+        block = TimeBlock(
+            date=target_date,
+            epoch_day=plan_day,
+            start_min=cursor_min,
+            end_min=min(cursor_min + dur, 23 * 60 + 59),
+            title=s.get("topic", s.get("type", "Session")),
+            category=s.get("type", "general"),
+            topic=s.get("topic", ""),
+            source="auto",
+        )
+        await db.blocks.insert_one(block.model_dump())
+        created.append(block.model_dump())
+        cursor_min += dur + break_min
+
+    return {"created": len(created), "blocks": created, "date": target_date, "plan_day": plan_day}
+
+
+@api_router.post("/blocks/rollover")
+async def rollover_backlog(from_date: Optional[str] = None):
+    if not from_date:
+        today = _ist_now().date()
+        yesterday = today.fromordinal(today.toordinal() - 1)
+        from_date = yesterday.isoformat()
+    r = await db.blocks.update_many(
+        {"date": from_date, "completed": False, "deferred": {"$ne": True}},
+        {"$set": {"deferred": True}},
+    )
+    return {"moved_to_backlog": r.modified_count, "from_date": from_date}
+
+
+@api_router.get("/backlog", response_model=List[TimeBlock])
+async def list_backlog():
+    items = await db.blocks.find(
+        {"deferred": True, "completed": False}, {"_id": 0}
+    ).sort("created_at", -1).to_list(500)
+    return items
+
+
+@api_router.post("/blocks/{block_id}/defer", response_model=TimeBlock)
+async def defer_block(block_id: str):
+    result = await db.blocks.find_one_and_update(
+        {"id": block_id},
+        {"$set": {"deferred": True}},
+        return_document=True,
+        projection={"_id": 0},
+    )
+    if not result:
+        raise HTTPException(404, "block not found")
+    return result
+
+
+@api_router.post("/blocks/{block_id}/restore", response_model=TimeBlock)
+async def restore_block(block_id: str, date: Optional[str] = None, start_min: Optional[int] = None):
+    target_date = date or _ist_today_str()
+    start = await _get_epoch_start()
+    epoch_day = _compute_epoch_day(start)
+    update = {"deferred": False, "date": target_date, "epoch_day": epoch_day, "source": "backlog"}
+    if start_min is not None:
+        block = await db.blocks.find_one({"id": block_id}, {"_id": 0})
+        if block:
+            dur = block["end_min"] - block["start_min"]
+            update["start_min"] = start_min
+            update["end_min"] = min(start_min + dur, 23 * 60 + 59)
+    result = await db.blocks.find_one_and_update(
+        {"id": block_id}, {"$set": update}, return_document=True, projection={"_id": 0}
+    )
+    if not result:
+        raise HTTPException(404, "block not found")
+    return result
+
+
+@api_router.get("/reflection/{date}")
+async def get_reflection(date: str):
+    doc = await db.reflections.find_one({"date": date}, {"_id": 0})
+    return doc or {}
+
+
+@api_router.post("/reflection", response_model=Reflection)
+async def create_reflection(payload: ReflectionCreate):
+    today = _ist_today_str()
+    start = await _get_epoch_start()
+    epoch_day = _compute_epoch_day(start)
+    data = payload.model_dump()
+    data["date"] = today
+    data["epoch_day"] = epoch_day
+    r = Reflection(**data)
+    await db.reflections.update_one(
+        {"date": today},
+        {"$set": r.model_dump()},
+        upsert=True,
+    )
+    await db.blocks.update_many(
+        {"date": today, "completed": False, "deferred": {"$ne": True}},
+        {"$set": {"deferred": True}},
+    )
+    return r
+
 
 
 app.include_router(api_router)

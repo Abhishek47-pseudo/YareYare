@@ -1,0 +1,146 @@
+{
+  "title": "Placement Study System",
+  "meta": {
+    "branch": "CSE (AI)",
+    "type": "Epoch-based",
+    "epoch_duration_days": 21,
+    "total_epochs": "3-4"
+  },
+  "roi_ranking": [
+    { "rank": 1, "skill": "DSA / Problem solving", "priority": "Critical", "roi": 100 },
+    { "rank": 2, "skill": "Core CS (OS, DBMS, CN)", "priority": "Critical", "roi": 88 },
+    { "rank": 3, "skill": "Projects (AI/LLM)", "priority": "High", "roi": 80 },
+    { "rank": 4, "skill": "System design basics", "priority": "High", "roi": 72 },
+    { "rank": 5, "skill": "Backend development", "priority": "Medium", "roi": 62 },
+    { "rank": 6, "skill": "AI/ML concepts", "priority": "Medium", "roi": 55 }
+  ],
+  "timeline": {
+    "epochs": [
+      {
+        "name": "Epoch 1",
+        "days": "1-21",
+        "focus": "Foundation",
+        "topics": [
+          "Core OS/DBMS/CN",
+          "Arrays, LL, Trees, Graphs",
+          "ML fundamentals",
+          "Mini project v1"
+        ]
+      },
+      {
+        "name": "Epoch 2",
+        "days": "22-42",
+        "focus": "Depth",
+        "topics": [
+          "OS internals",
+          "DP, Greedy",
+          "DNN basics",
+          "Project v2"
+        ]
+      },
+      {
+        "name": "Epoch 3",
+        "days": "43-63",
+        "focus": "Mock readiness",
+        "topics": [
+          "System design",
+          "Hard DSA",
+          "NLP/CV",
+          "Project v3"
+        ]
+      },
+      {
+        "name": "Epoch 4",
+        "days": "64-84",
+        "focus": "Interview simulation",
+        "topics": [
+          "Mock interviews",
+          "Blind 75 revision",
+          "LLM prompting",
+          "Project polish"
+        ]
+      }
+    ]
+  },
+  "epoch1_day_plan": {
+    "day_1": {
+      "theme": "OS processes + Arrays + ML intro + Project setup",
+      "sessions": [
+        {
+          "type": "Core CS",
+          "topic": "Processes, threads, PCB, context switching",
+          "time": "2-3 hrs"
+        },
+        {
+          "type": "AI/ML",
+          "topic": "ML paradigms, bias-variance",
+          "time": "2-3 hrs"
+        },
+        {
+          "type": "DSA",
+          "topic": "Arrays, two pointers, sliding window",
+          "time": "2-3 hrs"
+        },
+        {
+          "type": "Project",
+          "topic": "Node + Express + SQLite setup",
+          "time": "2 hrs"
+        }
+      ]
+    },
+    "day_2": {
+      "theme": "OS scheduling + Linked List + Linear models",
+      "sessions": [
+        { "type": "Core CS", "topic": "CPU scheduling algorithms" },
+        { "type": "AI/ML", "topic": "Logistic regression" },
+        { "type": "DSA", "topic": "Linked Lists" },
+        { "type": "Project", "topic": "JWT authentication" }
+      ]
+    }
+  },
+  "project": {
+    "name": "AI Task Manager Agent",
+    "phases": [
+      {
+        "epoch": 1,
+        "phase": "Backbone",
+        "stack": ["Node.js", "Express", "SQLite", "JWT"],
+        "features": ["CRUD API", "Authentication"]
+      },
+      {
+        "epoch": 1,
+        "phase": "AI Layer",
+        "stack": ["LLM API"],
+        "features": ["Natural language → structured task"]
+      },
+      {
+        "epoch": 1,
+        "phase": "Agent Layer",
+        "stack": ["ReAct"],
+        "features": ["Autonomous task handling"]
+      }
+    ]
+  },
+  "gap_detection": [
+    {
+      "method": "Daily exit ticket",
+      "description": "3 learnings + 1 confusion daily"
+    },
+    {
+      "method": "DSA timed test",
+      "description": "2 problems every 3rd day"
+    },
+    {
+      "method": "Core CS explanation",
+      "description": "Explain without notes"
+    },
+    {
+      "method": "Project demo",
+      "description": "Weekly self-demo"
+    },
+    {
+      "method": "End-of-epoch audit",
+      "description": "Rate topics 1–5"
+    }
+  ]
+}

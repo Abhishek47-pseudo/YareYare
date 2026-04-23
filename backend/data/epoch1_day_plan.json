@@ -1,0 +1,216 @@
+{
+  "epoch1_day_plan": [
+    {
+      "day": 1,
+      "theme": "OS processes + Arrays + ML intro + Project setup",
+      "sessions": [
+        { "type": "Core CS", "topic": "Processes, threads, PCB, context switching", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "ML paradigms, bias-variance", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Arrays, two pointers, sliding window", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "Node + Express + SQLite setup", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 2,
+      "theme": "OS scheduling + Linked Lists + Linear models + Auth",
+      "sessions": [
+        { "type": "Core CS", "topic": "CPU scheduling (FCFS, SJF, RR)", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "Linear & logistic regression", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Linked Lists, cycle detection", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "JWT authentication", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 3,
+      "theme": "Deadlocks + Stacks/Queues + Trees ML + CRUD",
+      "sessions": [
+        { "type": "Core CS", "topic": "Deadlocks, Banker's algorithm", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "Decision trees, Random Forest", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Stacks, queues, monotonic stack", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "Full CRUD APIs", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 4,
+      "theme": "Memory + Trees + Clustering + AI endpoint",
+      "sessions": [
+        { "type": "Core CS", "topic": "Paging, virtual memory, LRU/FIFO", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "K-means, PCA", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Binary Trees, traversals, BST", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "LLM task parsing endpoint", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 5,
+      "theme": "DBMS intro + Graphs + Neural Nets + Agent v1",
+      "sessions": [
+        { "type": "Core CS", "topic": "ER model, keys, schema design", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "Neural networks basics", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Graphs BFS/DFS", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "ReAct agent basic tools", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 6,
+      "theme": "SQL + Graph advanced + DNN + Polish",
+      "sessions": [
+        { "type": "Core CS", "topic": "SQL joins, group by, subqueries", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "DNN training (PyTorch/Keras)", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Topological sort, cycle detection", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "Error handling + README", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 7,
+      "theme": "Weekly review + mock",
+      "sessions": [
+        { "type": "Review", "topic": "OS + DBMS revision", "time": "1.5 hrs" },
+        { "type": "Review", "topic": "ML concepts recap", "time": "1.5 hrs" },
+        { "type": "DSA", "topic": "4 problem timed mock", "time": "2 hrs" },
+        { "type": "Project", "topic": "Self demo", "time": "1 hr" }
+      ]
+    },
+
+    {
+      "day": 8,
+      "theme": "CN + NLP + Heaps + Multi-agent",
+      "sessions": [
+        { "type": "Core CS", "topic": "OSI model, TCP/IP, HTTP", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "NLP basics, TF-IDF", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Heaps, priority queue", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "Planner + Executor agents", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 9,
+      "theme": "CN routing + LLM + DP + Chat system",
+      "sessions": [
+        { "type": "Core CS", "topic": "DNS, routing, subnetting", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "Transformers, prompt engineering", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Dynamic Programming basics", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "Chat memory system", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 10,
+      "theme": "DBMS advanced + DP patterns + CNN + System design",
+      "sessions": [
+        { "type": "Core CS", "topic": "ACID, indexing", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "CNN basics", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Knapsack, LIS, Edit distance", "time": "2-3 hrs" },
+        { "type": "System Design", "topic": "URL shortener", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 11,
+      "theme": "File systems + Dijkstra + ML pipeline + Deploy",
+      "sessions": [
+        { "type": "Core CS", "topic": "File systems, inode", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "Full ML pipeline", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Dijkstra, Bellman-Ford", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "Deploy app", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 12,
+      "theme": "Revision + Backtracking + Mock",
+      "sessions": [
+        { "type": "Core CS", "topic": "OS + DBMS revision quiz", "time": "2 hrs" },
+        { "type": "AI/ML", "topic": "Evaluation metrics", "time": "2 hrs" },
+        { "type": "DSA", "topic": "Backtracking problems", "time": "2-3 hrs" },
+        { "type": "Mock", "topic": "Full interview simulation", "time": "2 hrs" }
+      ]
+    },
+
+    {
+      "day": 13,
+      "theme": "CN deep + Greedy + NLP pipeline + Aptitude",
+      "sessions": [
+        { "type": "Core CS", "topic": "TLS, cookies, sessions", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "Chatbot pipeline", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Greedy algorithms", "time": "2-3 hrs" },
+        { "type": "Aptitude", "topic": "Vedic math basics", "time": "1.5 hrs" }
+      ]
+    },
+    {
+      "day": 14,
+      "theme": "System design + Review + Project cleanup",
+      "sessions": [
+        { "type": "System Design", "topic": "Messaging app design", "time": "2 hrs" },
+        { "type": "AI/ML", "topic": "Notebook + visualization", "time": "2 hrs" },
+        { "type": "DSA", "topic": "Mixed problem set", "time": "2 hrs" },
+        { "type": "Project", "topic": "Refactor + testing", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 15,
+      "theme": "IPC + Tries + CNN + Tools",
+      "sessions": [
+        { "type": "Core CS", "topic": "IPC, semaphores", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "CNN implementation", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Trie", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "Add new agent tools", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 16,
+      "theme": "Normalization + DSU + RL + Testing",
+      "sessions": [
+        { "type": "Core CS", "topic": "Normalization (1NF-BCNF)", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "Reinforcement learning basics", "time": "2 hrs" },
+        { "type": "DSA", "topic": "Union-Find", "time": "2-3 hrs" },
+        { "type": "Project", "topic": "Integration tests + CI", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 17,
+      "theme": "Security + Segment Tree + Transformers + Portfolio",
+      "sessions": [
+        { "type": "Core CS", "topic": "Encryption, OWASP", "time": "2 hrs" },
+        { "type": "AI/ML", "topic": "Transformers deep dive", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Segment tree", "time": "2-3 hrs" },
+        { "type": "Portfolio", "topic": "GitHub cleanup", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 18,
+      "theme": "OS revision + Sliding window + LLM tuning + Mock",
+      "sessions": [
+        { "type": "Core CS", "topic": "Full OS revision", "time": "2 hrs" },
+        { "type": "AI/ML", "topic": "LLM fine-tuning vs RAG", "time": "2 hrs" },
+        { "type": "DSA", "topic": "Sliding window advanced", "time": "2-3 hrs" },
+        { "type": "Mock", "topic": "Full mock interview", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 19,
+      "theme": "DBMS + CN final + Bits + Analytics",
+      "sessions": [
+        { "type": "Core CS", "topic": "DBMS + CN quiz", "time": "2-3 hrs" },
+        { "type": "Data", "topic": "Pandas + visualization", "time": "2 hrs" },
+        { "type": "DSA", "topic": "Bit manipulation", "time": "2 hrs" },
+        { "type": "Aptitude", "topic": "Timed practice", "time": "1.5 hrs" }
+      ]
+    },
+    {
+      "day": 20,
+      "theme": "DAA + Agents + Sorting + Final integration",
+      "sessions": [
+        { "type": "Core CS", "topic": "Divide & conquer, NP", "time": "2-3 hrs" },
+        { "type": "AI/ML", "topic": "Multi-agent systems, RAG", "time": "2-3 hrs" },
+        { "type": "DSA", "topic": "Sorting algorithms", "time": "2 hrs" },
+        { "type": "Project", "topic": "Full system integration", "time": "2 hrs" }
+      ]
+    },
+    {
+      "day": 21,
+      "theme": "FINAL AUDIT + Epoch 2 planning",
+      "sessions": [
+        { "type": "Core CS", "topic": "Self rating + gap list", "time": "2 hrs" },
+        { "type": "AI/ML", "topic": "Portfolio explanation prep", "time": "1.5 hrs" },
+        { "type": "DSA", "topic": "Pattern audit", "time": "2 hrs" },
+        { "type": "Planning", "topic": "Epoch 2 roadmap", "time": "1.5 hrs" }
+      ]
+    }
+  ]
+}

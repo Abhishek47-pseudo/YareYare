@@ -107,7 +107,12 @@ export default function Timeline({ blocks, date, onChange, setBlocks }) {
   };
 
   const toggleComplete = async (block) => {
-    await api.patch(`/blocks/${block.id}`, { completed: !block.completed });
+    const wasDone = block.completed;
+    await api.patch(`/blocks/${block.id}`, { completed: !wasDone });
+    if (!wasDone) {
+      const mins = block.end_min - block.start_min;
+      toast.success(`+${block.xp ?? 20} XP · ${mins}m focused.`);
+    }
     onChange?.();
   };
 

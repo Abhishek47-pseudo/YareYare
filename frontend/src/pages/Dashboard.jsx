@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import StatsPanel from "@/components/StatsPanel";
+import TodaysPlanCard from "@/components/TodaysPlanCard";
 import TaskList from "@/components/TaskList";
 import PomodoroTimer from "@/components/PomodoroTimer";
 import HabitTracker from "@/components/HabitTracker";
@@ -54,6 +55,10 @@ export default function Dashboard() {
             <div className="stand-menacing text-sm sm:text-base">ゴ ゴ ゴ ゴ ゴ</div>
           </div>
           <StatsPanel stats={stats} />
+        </section>
+
+        <section className="mb-6">
+          <TodaysPlanCard />
         </section>
 
         {/* Main bento grid */}

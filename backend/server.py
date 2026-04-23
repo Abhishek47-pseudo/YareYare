@@ -371,7 +371,7 @@ async def delete_journal(entry_id: str):
 # Stats
 @api_router.get("/stats")
 async def get_stats():
-    today = date.today().isoformat()
+    today = _ist_today_str()
     tasks_done = await db.tasks.count_documents({"completed": True})
     tasks_today = await db.tasks.count_documents({"date": today})
     tasks_today_done = await db.tasks.count_documents({"date": today, "completed": True})
@@ -382,11 +382,35 @@ async def get_stats():
     rizz_done = await db.rizz.count_documents({"completed": True})
     pomo_count = await db.pomodoro.count_documents({})
 
-    # Calculate XP
+    # Blocks
+    blocks_today = await db.blocks.find(
+        {"date": today}, {"_id": 0, "start_min": 1, "end_min": 1, "completed": 1, "category": 1, "xp": 1}
+    ).to_list(500)
+    blocks_today_total = len(blocks_today)
+    blocks_today_done = sum(1 for b in blocks_today if b.get("completed"))
+    focus_minutes_today = sum(
+        (b.get("end_min", 0) - b.get("start_min", 0))
+        for b in blocks_today if b.get("completed")
+    )
+    # Category time breakdown (completed only)
+    cat_minutes = {}
+    for b in blocks_today:
+        if b.get("completed"):
+            cat = b.get("category", "general")
+            cat_minutes[cat] = cat_minutes.get(cat, 0) + (b.get("end_min", 0) - b.get("start_min", 0))
+
+    # All-time completed block XP
+    all_blocks_done = await db.blocks.find(
+        {"completed": True}, {"_id": 0, "xp": 1, "category": 1}
+    ).to_list(5000)
+    block_xp_total = sum(b.get("xp", 20) for b in all_blocks_done)
+    blocks_done_total = len(all_blocks_done)
+
+    # Calculate XP (unified pool: tasks + rizz + dsa + pomodoro + blocks)
     task_docs = await db.tasks.find({"completed": True}, {"_id": 0, "xp": 1}).to_list(5000)
     rizz_docs = await db.rizz.find({"completed": True}, {"_id": 0, "xp": 1}).to_list(1000)
     xp = sum(t.get("xp", 10) for t in task_docs) + sum(r.get("xp", 25) for r in rizz_docs)
-    xp += dsa_count * 15 + pomo_count * 5
+    xp += dsa_count * 15 + pomo_count * 5 + block_xp_total
 
     level = 1 + xp // 200
     xp_in_level = xp % 200
@@ -395,6 +419,12 @@ async def get_stats():
     # Best habit streak
     habits = await db.habits.find({}, {"_id": 0, "streak": 1}).to_list(100)
     best_streak = max((h.get("streak", 0) for h in habits), default=0)
+
+    # Epoch info
+    epoch_start = await _get_epoch_start()
+    epoch_day = _compute_epoch_day(epoch_start)
+    current_epoch = ((epoch_day - 1) // 21) + 1
+    plan_day = ((epoch_day - 1) % 21) + 1
 
     return {
         "xp": xp,
@@ -411,6 +441,14 @@ async def get_stats():
         "rizz_done": rizz_done,
         "pomodoro_count": pomo_count,
         "best_streak": best_streak,
+        "epoch_day": epoch_day,
+        "current_epoch": current_epoch,
+        "plan_day": plan_day,
+        "focus_minutes_today": focus_minutes_today,
+        "blocks_today_total": blocks_today_total,
+        "blocks_today_done": blocks_today_done,
+        "blocks_done_total": blocks_done_total,
+        "category_minutes_today": cat_minutes,
     }
 
 
@@ -477,6 +515,7 @@ class TimeBlock(BaseModel):
     completed: bool = False
     deferred: bool = False
     source: str = "manual"
+    xp: int = 20
     notes: str = ""
     created_at: str = Field(default_factory=now_iso)
 
@@ -490,6 +529,7 @@ class BlockCreate(BaseModel):
     topic: str = ""
     source: str = "manual"
     epoch_day: Optional[int] = None
+    xp: Optional[int] = None
 
 
 class BlockUpdate(BaseModel):
@@ -548,18 +588,46 @@ def _compute_epoch_day(start_date_str: str) -> int:
     return max(1, delta + 1)
 
 
+async def _resolve_plan(epoch: int, day: int):
+    """Return plan for (epoch, day). Checks custom in db.epoch_plans first,
+    then falls back to static JSON for epoch 1. Otherwise returns empty."""
+    doc = await db.epoch_plans.find_one({"epoch": epoch, "day": day}, {"_id": 0})
+    if doc:
+        return {"day": day, "theme": doc.get("theme", ""), "sessions": doc.get("sessions", [])}
+    if epoch == 1:
+        p = PLAN_BY_DAY.get(day)
+        if p:
+            return p
+    return {"day": day, "theme": "", "sessions": []}
+
+
+async def _resolve_full_epoch(epoch: int):
+    days = []
+    for d in range(1, 22):
+        p = await _resolve_plan(epoch, d)
+        days.append({"day": d, "theme": p.get("theme", ""), "sessions": p.get("sessions", [])})
+    return days
+
+
+class PlanDayUpdate(BaseModel):
+    theme: Optional[str] = None
+    sessions: Optional[List[dict]] = None
+
+
 @api_router.get("/epoch/now")
 async def epoch_now():
     start = await _get_epoch_start()
     day = _compute_epoch_day(start)
-    day_in_plan = min(day, 21)
-    plan = PLAN_BY_DAY.get(day_in_plan) or PLAN_BY_DAY.get(1)
-    quote = QUOTE_BY_DAY.get(day_in_plan) or QUOTE_BY_DAY.get(1)
+    current_epoch = ((day - 1) // 21) + 1
+    plan_day = ((day - 1) % 21) + 1
+    plan = await _resolve_plan(current_epoch, plan_day)
+    quote = QUOTE_BY_DAY.get(plan_day) or QUOTE_BY_DAY.get(1)
     now = _ist_now()
     return {
         "epoch_start": start,
         "epoch_day": day,
-        "plan_day": day_in_plan,
+        "plan_day": plan_day,
+        "current_epoch": current_epoch,
         "date_ist": now.date().isoformat(),
         "time_ist": now.strftime("%H:%M:%S"),
         "theme": plan.get("theme", ""),
@@ -580,11 +648,218 @@ async def set_epoch_start(payload: EpochStart):
 
 
 @api_router.get("/epoch/plan/{day}")
-async def get_plan(day: int):
-    plan = PLAN_BY_DAY.get(day)
-    if not plan:
-        raise HTTPException(404, "day out of epoch range")
-    return plan
+async def get_plan(day: int, epoch: int = 1):
+    p = await _resolve_plan(epoch, day)
+    if not p.get("sessions") and epoch > 1:
+        raise HTTPException(404, "no plan for that epoch/day; generate first")
+    return p
+
+
+@api_router.get("/epoch/plans/{epoch}")
+async def get_full_epoch(epoch: int):
+    days = await _resolve_full_epoch(epoch)
+    return {"epoch": epoch, "days": days}
+
+
+@api_router.patch("/epoch/plans/{epoch}/{day}")
+async def upsert_plan_day(epoch: int, day: int, payload: PlanDayUpdate):
+    if day < 1 or day > 21:
+        raise HTTPException(400, "day must be 1..21")
+    existing = await db.epoch_plans.find_one({"epoch": epoch, "day": day}, {"_id": 0}) or {}
+    fallback = PLAN_BY_DAY.get(day, {}) if epoch == 1 else {}
+    merged = {
+        "epoch": epoch,
+        "day": day,
+        "theme": payload.theme if payload.theme is not None else (existing.get("theme") or fallback.get("theme", "")),
+        "sessions": payload.sessions if payload.sessions is not None else (existing.get("sessions") or fallback.get("sessions", [])),
+    }
+    await db.epoch_plans.update_one(
+        {"epoch": epoch, "day": day},
+        {"$set": merged},
+        upsert=True,
+    )
+    return merged
+
+
+@api_router.delete("/epoch/plans/{epoch}/{day}")
+async def reset_plan_day(epoch: int, day: int):
+    r = await db.epoch_plans.delete_one({"epoch": epoch, "day": day})
+    return {"deleted": r.deleted_count, "restored_default": epoch == 1}
+
+
+class EpochGenRequest(BaseModel):
+    epoch: int  # target epoch number (e.g., 2, 3, 4)
+    focus_override: Optional[str] = None  # user can override default focus
+
+
+@api_router.post("/epoch/generate-next")
+async def generate_next_epoch(payload: EpochGenRequest):
+    if not EMERGENT_LLM_KEY:
+        raise HTTPException(500, "AI offline: missing key")
+    target_epoch = payload.epoch
+    if target_epoch < 2:
+        raise HTTPException(400, "can only generate epoch >= 2")
+
+    # Pull user context
+    reflections = await db.reflections.find({}, {"_id": 0}).sort("date", -1).to_list(30)
+    blocks_done = await db.blocks.find({"completed": True}, {"_id": 0, "category": 1}).to_list(5000)
+    cat_count = {}
+    for b in blocks_done:
+        c = b.get("category", "general")
+        cat_count[c] = cat_count.get(c, 0) + 1
+    weak_confusions = "\n".join(f"- {r.get('confusions','')}" for r in reflections if r.get("confusions"))[:1500]
+
+    # Strategy source
+    timeline = STRATEGY.get("timeline", {}).get("epochs", [])
+    target_meta = None
+    for e in timeline:
+        if e.get("name", "").lower().endswith(str(target_epoch)):
+            target_meta = e
+            break
+    focus = payload.focus_override or (target_meta or {}).get("focus", "Depth")
+    topics_hint = (target_meta or {}).get("topics", [])
+
+    prompt = f"""You are designing a 21-day intensive study plan for a CSE (AI) student preparing for product-based company placements. This is Epoch {target_epoch}, focus: {focus}.
+
+Target topics for this epoch (from strategy): {', '.join(topics_hint) if topics_hint else 'standard progression'}.
+
+User context:
+- Category completion counts so far: {cat_count}
+- Recent confusions/blockers logged:
+{weak_confusions or '(none)'}
+
+Output STRICT JSON ONLY, no prose, no markdown:
+{{
+  "days": [
+    {{"day": 1, "theme": "short theme", "sessions": [
+        {{"type": "Core CS", "topic": "...", "time": "2-3 hrs"}},
+        {{"type": "DSA", "topic": "...", "time": "2-3 hrs"}}
+    ]}},
+    ... exactly 21 days ...
+  ]
+}}
+
+Rules:
+- Exactly 21 day objects
+- Each day has 3-5 sessions
+- Types must be from: Core CS, AI/ML, DSA, Project, Review, Mock, System Design, Portfolio, Aptitude, Data, Planning
+- Progressive difficulty; address the user's weak areas from confusions
+- time format: "1.5 hrs" or "2-3 hrs"
+- Day 21 should be a review/audit day"""
+
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=f"epoch-gen-{target_epoch}",
+        system_message="You are a precise study-plan architect. Output valid JSON only.",
+    ).with_model("anthropic", "claude-sonnet-4-5-20250929")
+
+    try:
+        raw = await chat.send_message(UserMessage(text=prompt))
+    except Exception as e:
+        raise HTTPException(500, f"AI generation failed: {str(e)}")
+
+    # Extract JSON
+    text = str(raw).strip()
+    m = re.search(r"\{[\s\S]*\}", text)
+    if not m:
+        raise HTTPException(500, "AI returned non-JSON")
+    try:
+        data = json.loads(m.group(0))
+    except Exception as e:
+        raise HTTPException(500, f"AI JSON parse failed: {str(e)}")
+
+    days = data.get("days", [])
+    if not days:
+        raise HTTPException(500, "AI returned empty days")
+
+    # Upsert all days
+    saved = []
+    for entry in days[:21]:
+        d = int(entry.get("day", 0))
+        if d < 1 or d > 21:
+            continue
+        doc = {
+            "epoch": target_epoch,
+            "day": d,
+            "theme": entry.get("theme", ""),
+            "sessions": entry.get("sessions", []),
+        }
+        await db.epoch_plans.update_one(
+            {"epoch": target_epoch, "day": d},
+            {"$set": doc},
+            upsert=True,
+        )
+        saved.append(doc)
+    return {"epoch": target_epoch, "days_saved": len(saved), "focus": focus}
+
+
+class AdjustSuggestRequest(BaseModel):
+    epoch: int
+    day: int
+
+
+@api_router.post("/epoch/suggest-adjust")
+async def suggest_adjust(payload: AdjustSuggestRequest):
+    if not EMERGENT_LLM_KEY:
+        raise HTTPException(500, "AI offline")
+    current = await _resolve_plan(payload.epoch, payload.day)
+
+    # User recent performance
+    reflections = await db.reflections.find({}, {"_id": 0}).sort("date", -1).to_list(7)
+    # last 3 days' blocks
+    recent_dates = []
+    for i in range(3):
+        d = (_ist_now().date().toordinal() - i)
+        recent_dates.append(date.fromordinal(d).isoformat())
+    recent_blocks = await db.blocks.find({"date": {"$in": recent_dates}}, {"_id": 0}).to_list(500)
+    skipped = [b for b in recent_blocks if not b.get("completed") and not b.get("deferred")]
+    deferred = [b for b in recent_blocks if b.get("deferred")]
+    cat_skip = {}
+    for b in skipped + deferred:
+        c = b.get("category", "general")
+        cat_skip[c] = cat_skip.get(c, 0) + 1
+
+    prompt = f"""You are adapting tomorrow's study plan for a placement aspirant.
+
+Current planned day (Epoch {payload.epoch} Day {payload.day}):
+Theme: {current.get('theme','')}
+Sessions: {json.dumps(current.get('sessions', []))}
+
+Recent misses/deferrals by category (last 3 days): {cat_skip}
+Recent reflections (last 7 days):
+{chr(10).join('- ' + (r.get('confusions','') or r.get('losses','')) for r in reflections if r.get('confusions') or r.get('losses'))[:1200]}
+
+Output STRICT JSON:
+{{
+  "theme": "revised theme",
+  "sessions": [{{"type":"...","topic":"...","time":"..."}}],
+  "rationale": "one-line why"
+}}
+
+Rules: keep 3-5 sessions; prioritize categories the user has been skipping; keep types from allowed set (Core CS, AI/ML, DSA, Project, Review, Mock, System Design, Portfolio, Aptitude, Data, Planning)."""
+
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=f"epoch-adjust-{payload.epoch}-{payload.day}",
+        system_message="Output valid JSON only.",
+    ).with_model("anthropic", "claude-sonnet-4-5-20250929")
+    try:
+        raw = await chat.send_message(UserMessage(text=prompt))
+    except Exception as e:
+        raise HTTPException(500, f"AI failed: {str(e)}")
+    m = re.search(r"\{[\s\S]*\}", str(raw))
+    if not m:
+        raise HTTPException(500, "AI returned non-JSON")
+    try:
+        data = json.loads(m.group(0))
+    except Exception as e:
+        raise HTTPException(500, f"parse failed: {str(e)}")
+    return {
+        "epoch": payload.epoch,
+        "day": payload.day,
+        "current": current,
+        "suggested": data,
+    }
 
 
 @api_router.get("/epoch/strategy")
@@ -636,14 +911,17 @@ async def delete_block(block_id: str):
 
 
 @api_router.post("/blocks/autofill")
-async def autofill_day(date: Optional[str] = None, plan_day: Optional[int] = None, start_hour: int = 8):
+async def autofill_day(date: Optional[str] = None, plan_day: Optional[int] = None, start_hour: int = 8, epoch: Optional[int] = None):
     target_date = date or _ist_today_str()
+    start = await _get_epoch_start()
+    abs_day = _compute_epoch_day(start)
     if plan_day is None:
-        start = await _get_epoch_start()
-        plan_day = min(21, _compute_epoch_day(start))
-    plan = PLAN_BY_DAY.get(plan_day)
-    if not plan:
-        raise HTTPException(404, "no plan for that day")
+        plan_day = ((abs_day - 1) % 21) + 1
+    if epoch is None:
+        epoch = ((abs_day - 1) // 21) + 1
+    plan = await _resolve_plan(epoch, plan_day)
+    if not plan.get("sessions"):
+        raise HTTPException(404, "no plan for that epoch/day")
 
     await db.blocks.delete_many({"date": target_date, "source": "auto"})
 
@@ -652,21 +930,24 @@ async def autofill_day(date: Optional[str] = None, plan_day: Optional[int] = Non
     created = []
     for s in plan.get("sessions", []):
         dur = _parse_session_minutes(s.get("time", ""))
+        cat = s.get("type", "general")
+        xp_val = 30 if cat in ("Core CS", "DSA", "System Design") else 20
         block = TimeBlock(
             date=target_date,
-            epoch_day=plan_day,
+            epoch_day=abs_day,
             start_min=cursor_min,
             end_min=min(cursor_min + dur, 23 * 60 + 59),
-            title=s.get("topic", s.get("type", "Session")),
-            category=s.get("type", "general"),
+            title=s.get("topic", cat),
+            category=cat,
             topic=s.get("topic", ""),
             source="auto",
+            xp=xp_val,
         )
         await db.blocks.insert_one(block.model_dump())
         created.append(block.model_dump())
         cursor_min += dur + break_min
 
-    return {"created": len(created), "blocks": created, "date": target_date, "plan_day": plan_day}
+    return {"created": len(created), "blocks": created, "date": target_date, "plan_day": plan_day, "epoch": epoch}
 
 
 @api_router.post("/blocks/rollover")

@@ -1,4 +1,4 @@
-import { Flame, Swords, Heart, Code2, Timer } from "lucide-react";
+import { Flame, Swords, Heart, Code2, Timer, Layers, Clock3 } from "lucide-react";
 
 const Tile = ({ label, value, sub, color, icon: Icon, testId }) => (
   <div
@@ -30,19 +30,26 @@ const Tile = ({ label, value, sub, color, icon: Icon, testId }) => (
 export default function StatsPanel({ stats }) {
   const s = stats || {};
   const progress = Math.min(100, ((s.xp_in_level ?? 0) / (s.xp_to_next || 200)) * 100);
+  const fm = s.focus_minutes_today ?? 0;
+  const fmLabel =
+    fm >= 60 ? `${Math.floor(fm / 60)}h${fm % 60 ? ` ${fm % 60}m` : ""}` : `${fm}m`;
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-      <div className="card-stand p-4 sm:p-5 col-span-2 md:col-span-2 lg:col-span-1 min-h-[120px] flex flex-col justify-between">
-        <div className="text-[10px] tracking-[0.3em] uppercase text-zinc-500">
-          Level
+    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+      {/* Level with XP bar */}
+      <div className="card-stand p-4 sm:p-5 col-span-2 lg:col-span-2 min-h-[120px] flex flex-col justify-between">
+        <div className="flex items-center justify-between">
+          <div className="text-[10px] tracking-[0.3em] uppercase text-zinc-500">Level</div>
+          <div className="text-[10px] tracking-[0.3em] uppercase text-zinc-500">
+            EPOCH <span className="text-[#FF007F]">{s.current_epoch ?? 1}</span> · DAY <span className="text-[#39FF14]">{s.epoch_day ?? 1}</span>
+          </div>
         </div>
         <div className="flex items-end gap-3">
           <div className="font-display text-6xl leading-none neon-text-green">
             {s.level ?? 1}
           </div>
           <div className="pb-2 text-xs text-zinc-400">
-            {s.xp_in_level ?? 0}/{s.xp_to_next ?? 200} XP
+            {s.xp_in_level ?? 0}/{s.xp_to_next ?? 200} XP · total {s.xp ?? 0}
           </div>
         </div>
         <div className="h-2 bg-[#121212] border border-[#1a1a1a]" data-testid="xp-progress">
@@ -57,9 +64,27 @@ export default function StatsPanel({ stats }) {
       </div>
 
       <Tile
+        label="Focus Today"
+        value={fmLabel}
+        sub="timeline minutes"
+        color="#00E0FF"
+        icon={Clock3}
+        testId="stat-focus"
+      />
+
+      <Tile
+        label="Blocks"
+        value={`${s.blocks_today_done ?? 0}/${s.blocks_today_total ?? 0}`}
+        sub={`all-time ${s.blocks_done_total ?? 0}`}
+        color="#39FF14"
+        icon={Layers}
+        testId="stat-blocks"
+      />
+
+      <Tile
         label="Tasks Today"
         value={`${s.tasks_today_done ?? 0}/${s.tasks_today ?? 0}`}
-        sub="operation clear"
+        sub="quick missions"
         color="#39FF14"
         icon={Swords}
         testId="stat-tasks"
@@ -68,17 +93,9 @@ export default function StatsPanel({ stats }) {
         label="DSA Solved"
         value={s.dsa_total ?? 0}
         sub={`E:${s.dsa_easy ?? 0} M:${s.dsa_medium ?? 0} H:${s.dsa_hard ?? 0}`}
-        color="#39FF14"
+        color="#FFD700"
         icon={Code2}
         testId="stat-dsa"
-      />
-      <Tile
-        label="Pomodoros"
-        value={s.pomodoro_count ?? 0}
-        sub="focus sessions"
-        color="#FFD700"
-        icon={Timer}
-        testId="stat-pomo"
       />
       <Tile
         label="Rizz & Streak"
